@@ -17,6 +17,7 @@ private[gildedrose] object Catalog {
     Rule("Sulfuras, Hand of Ragnaros", Category.Legendary),
     Rule("Backstage passes to a TAFKAL80ETC concert", Category.EventTicket),
     Rule("Aged Brie", Category.Linear(+1)),
+    Rule("Conjured Mana Cake", Category.Linear(-2)),
     Rule("", Category.Linear(-1))
   )
 

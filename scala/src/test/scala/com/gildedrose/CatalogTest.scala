@@ -10,6 +10,7 @@ class CatalogTest extends AnyFlatSpec with Matchers with TableDrivenPropertyChec
 
   private val Normal        = Category.Linear(-1)
   private val AgedBrie      = Category.Linear(+1)
+  private val Conjured      = Category.Linear(-2)
   private val Legendary     = Category.Legendary
   private val BackstagePass = Category.EventTicket
 
@@ -23,6 +24,10 @@ class CatalogTest extends AnyFlatSpec with Matchers with TableDrivenPropertyChec
 
   it should "categorize Backstage passes" in {
     Catalog.categorize("Backstage passes to a TAFKAL80ETC concert") shouldBe BackstagePass
+  }
+
+  it should "categorize Conjured items" in {
+    Catalog.categorize("Conjured Mana Cake") shouldBe Conjured
   }
 
   it should "fall back to normal for an unknown name" in {

@@ -70,6 +70,15 @@ class GildedRoseTest extends AnyFlatSpec with Matchers with TableDrivenPropertyC
     ))
   }
 
+  "A Conjured item" should "degrade twice as fast as a normal item" in {
+    agingOf("Conjured Mana Cake", Table(header,
+      ( 3, 6,  2, 4), // degrades by 2
+      ( 0, 6, -1, 2), // ... and twice as fast again once expired
+      ( 0, 3, -1, 0), // never negative
+      ( 5, 1,  4, 0),
+    ))
+  }
+
   "GildedRose" should "update the goblin's items in place" in {
     val vest  = Item("+5 Dexterity Vest", 10, 20)
     val brie  = Item(Brie, 2, 0)
