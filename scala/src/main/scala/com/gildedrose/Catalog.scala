@@ -2,24 +2,34 @@ package com.gildedrose
 
 /** Maps item names to their [[Category]].
   *
-  * Like the original code, a name belongs to a category only when it equals the full item name.
-  * The empty keyword is the catch-all for normal items and must stay last.
+  * The requirements refer to categories by a keyword ("Aged Brie", "Sulfuras", "Backstage passes",
+  * "Conjured"), written in any case, while actual names start with it ("Sulfuras, Hand of Ragnaros").
+  * So a name belongs to a category when, ignoring case and surrounding whitespace, it starts with the
+  * keyword as whole word(s). The keywords are mutually exclusive; the empty keyword is the catch-all
+  * for normal items and must stay last.
   */
 private[gildedrose] object Catalog {
 
   final case class Rule(keyword: String, category: Category) {
 
-    /** The catch-all matches every name, the others only their exact item name. */
-    def matches(name: String): Boolean = keyword.isEmpty || keyword == name
+    /** `name` starts with the keyword, ignoring case, and the keyword ends on a word boundary. */
+    def matches(name: String): Boolean = {
+      val end = keyword.length
+      name.regionMatches(true, 0, keyword, 0, end) &&
+      (end == 0 || end == name.length || !name.charAt(end).isLetterOrDigit)
+    }
   }
 
   val Rules: List[Rule] = List(
-    Rule("Sulfuras, Hand of Ragnaros", Category.Legendary),
-    Rule("Backstage passes to a TAFKAL80ETC concert", Category.EventTicket),
+    Rule("Sulfuras", Category.Legendary),
+    Rule("Backstage passes", Category.EventTicket),
     Rule("Aged Brie", Category.Linear(+1)),
-    Rule("Conjured Mana Cake", Category.Linear(-2)),
+    Rule("Conjured", Category.Linear(-2)),
     Rule("", Category.Linear(-1))
   )
 
-  def categorize(name: String): Category = Rules.find(_.matches(name)).get.category
+  def categorize(name: String): Category = {
+    val normalized = name.strip
+    Rules.find(_.matches(normalized)).get.category
+  }
 }

@@ -15,19 +15,33 @@ class CatalogTest extends AnyFlatSpec with Matchers with TableDrivenPropertyChec
   private val BackstagePass = Category.EventTicket
 
   "Catalog" should "categorize Aged Brie" in {
-    Catalog.categorize("Aged Brie") shouldBe AgedBrie
+    forAll(Table("name",
+      "Aged Brie",        // the legacy name
+      "aged brie",        // the requirements also write it lower case
+      "AGED BRIE",
+      "  Aged Brie  ",    // surrounding whitespace is ignored
+      "Aged Brie Deluxe", // keyword followed by more words, like the other categories
+    )) { name =>
+      Catalog.categorize(name) shouldBe AgedBrie
+    }
   }
 
   it should "categorize Sulfuras" in {
-    Catalog.categorize("Sulfuras, Hand of Ragnaros") shouldBe Legendary
+    forAll(Table("name", "Sulfuras, Hand of Ragnaros", "sulfuras, hand of ragnaros", "Sulfuras")) { name =>
+      Catalog.categorize(name) shouldBe Legendary
+    }
   }
 
   it should "categorize Backstage passes" in {
-    Catalog.categorize("Backstage passes to a TAFKAL80ETC concert") shouldBe BackstagePass
+    forAll(Table("name", "Backstage passes to a TAFKAL80ETC concert", "backstage passes to a Metallica concert")) { name =>
+      Catalog.categorize(name) shouldBe BackstagePass
+    }
   }
 
   it should "categorize Conjured items" in {
-    Catalog.categorize("Conjured Mana Cake") shouldBe Conjured
+    forAll(Table("name", "Conjured Mana Cake", "conjured items", "Conjured Aged Brie")) { name =>
+      Catalog.categorize(name) shouldBe Conjured
+    }
   }
 
   it should "fall back to normal for an unknown name" in {
@@ -40,11 +54,17 @@ class CatalogTest extends AnyFlatSpec with Matchers with TableDrivenPropertyChec
   it should "treat everything else as normal" in {
     forAll(Table("name",
       "",
+      "   ",
       "+5 Dexterity Vest",
       "Elixir of the Mongoose",
-      "aged brie",  // like the original code: exact, case-sensitive full names
-      "Sulfuras",
-      "Backstage passes to a Metallica concert",
+      "Not Sulfuras",           // keyword must come first
+      "Cheap Backstage passes",
+      "Unconjured Mana Cake",
+      "Mana Cake (Conjured)",
+      "Sulfurasx",              // keyword must be whole word(s)
+      "Conjuredness",
+      "Aged Briefcase",
+      "Backstage pass",         // no guessing at spelling variants
     )) { name =>
       Catalog.categorize(name) shouldBe Normal
     }
