@@ -20,24 +20,34 @@ class CatalogTest {
     private static final Category LEGENDARY = new Category.Legendary();
     private static final Category BACKSTAGE_PASS = new Category.EventTicket();
 
-    @Test
-    void agedBrie() {
-        assertEquals(AGED_BRIE, Catalog.categorize("Aged Brie"));
+    @ParameterizedTest(name = "\"{0}\"")
+    @ValueSource(strings = {
+        "Aged Brie",                // the legacy name
+        "aged brie",                // the requirements also write it lower case
+        "AGED BRIE",
+        "  Aged Brie  ",            // surrounding whitespace is ignored
+        "Aged Brie Deluxe",         // keyword followed by more words, like the other categories
+    })
+    void agedBrie(String name) {
+        assertEquals(AGED_BRIE, Catalog.categorize(name));
     }
 
-    @Test
-    void sulfuras() {
-        assertEquals(LEGENDARY, Catalog.categorize("Sulfuras, Hand of Ragnaros"));
+    @ParameterizedTest(name = "\"{0}\"")
+    @ValueSource(strings = { "Sulfuras, Hand of Ragnaros", "sulfuras, hand of ragnaros", "Sulfuras" })
+    void sulfuras(String name) {
+        assertEquals(LEGENDARY, Catalog.categorize(name));
     }
 
-    @Test
-    void backstagePasses() {
-        assertEquals(BACKSTAGE_PASS, Catalog.categorize("Backstage passes to a TAFKAL80ETC concert"));
+    @ParameterizedTest(name = "\"{0}\"")
+    @ValueSource(strings = { "Backstage passes to a TAFKAL80ETC concert", "backstage passes to a Metallica concert" })
+    void backstagePasses(String name) {
+        assertEquals(BACKSTAGE_PASS, Catalog.categorize(name));
     }
 
-    @Test
-    void conjured() {
-        assertEquals(CONJURED, Catalog.categorize("Conjured Mana Cake"));
+    @ParameterizedTest(name = "\"{0}\"")
+    @ValueSource(strings = { "Conjured Mana Cake", "conjured items", "Conjured Aged Brie" })
+    void conjured(String name) {
+        assertEquals(CONJURED, Catalog.categorize(name));
     }
 
     @Test
@@ -49,11 +59,17 @@ class CatalogTest {
     @ParameterizedTest(name = "\"{0}\" is normal")
     @ValueSource(strings = {
         "",
+        "   ",
         "+5 Dexterity Vest",
         "Elixir of the Mongoose",
-        "aged brie",                // like the original code: exact, case-sensitive full names
-        "Sulfuras",
-        "Backstage passes to a Metallica concert",
+        "Not Sulfuras",             // keyword must come first
+        "Cheap Backstage passes",
+        "Unconjured Mana Cake",
+        "Mana Cake (Conjured)",
+        "Sulfurasx",                // keyword must be whole word(s)
+        "Conjuredness",
+        "Aged Briefcase",
+        "Backstage pass",           // no guessing at spelling variants
     })
     void everythingElseIsNormal(String name) {
         assertEquals(NORMAL, Catalog.categorize(name));
