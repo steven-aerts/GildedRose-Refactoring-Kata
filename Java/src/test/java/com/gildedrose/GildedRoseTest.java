@@ -97,6 +97,21 @@ class GildedRoseTest {
         }
     }
 
+    @Nested
+    @DisplayName("Conjured items")
+    class Conjured {
+        @ParameterizedTest(name = "({0}, {1}) -> ({2}, {3})")
+        @CsvSource({
+            " 3, 6,  2, 4", // degrade twice as fast as normal items
+            " 0, 6, -1, 2", // ... and twice as fast again once expired
+            " 0, 3, -1, 0", // never negative
+            " 5, 1,  4, 0",
+        })
+        void degradeTwiceAsFast(int sellIn, int quality, int expectedSellIn, int expectedQuality) {
+            assertAged("Conjured Mana Cake", sellIn, quality, expectedSellIn, expectedQuality);
+        }
+    }
+
     @Test
     void updatesTheGoblinsItemsInPlace() {
         Item vest = new Item("+5 Dexterity Vest", 10, 20);

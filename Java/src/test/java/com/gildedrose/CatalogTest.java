@@ -16,6 +16,7 @@ class CatalogTest {
 
     private static final Category NORMAL = new Category.Linear(-1);
     private static final Category AGED_BRIE = new Category.Linear(+1);
+    private static final Category CONJURED = new Category.Linear(-2);
     private static final Category LEGENDARY = new Category.Legendary();
     private static final Category BACKSTAGE_PASS = new Category.EventTicket();
 
@@ -32,6 +33,11 @@ class CatalogTest {
     @Test
     void backstagePasses() {
         assertEquals(BACKSTAGE_PASS, Catalog.categorize("Backstage passes to a TAFKAL80ETC concert"));
+    }
+
+    @Test
+    void conjured() {
+        assertEquals(CONJURED, Catalog.categorize("Conjured Mana Cake"));
     }
 
     @Test
