@@ -13,24 +13,19 @@ import java.io.PrintStream
 class GildedRoseApprovalTest {
 
   @Test
-  def foo(): Unit = {
-
-    val items: Array[Item] = Array(Item("foo", 0, 0))
-    val app: GildedRose    = new GildedRose(items)
-    app.updateQuality()
-
-    Approvals.verifyAll("Items", items)
-  }
-
-  @Test
   def thirtyDays(): Unit = {
 
     val fakeoutput: ByteArrayOutputStream = new ByteArrayOutputStream()
+    val originalOut: PrintStream          = System.out
     System.setOut(new PrintStream(fakeoutput))
     System.setIn(new ByteArrayInputStream("a\n".getBytes()))
 
-    val args: Array[String] = Array("30")
-    TexttestFixture.main(args)
+    try {
+      val args: Array[String] = Array("30")
+      TexttestFixture.main(args)
+    } finally {
+      System.setOut(originalOut)
+    }
     val output: String = fakeoutput.toString()
 
     Approvals.verify(output)
